@@ -3,6 +3,17 @@ import { useLang } from "../i18n.jsx";
 
 const emptyForm = { name: "", phone: "", topic: "", message: "" };
 
+function normalisePhone(value) {
+  const arabic = "٠١٢٣٤٥٦٧٨٩";
+  const latin = value.replace(/[٠-٩]/g, (digit) => String(arabic.indexOf(digit)));
+  let digits = latin.replace(/[^\d+]/g, "");
+
+  if (digits.startsWith("+20")) digits = "0" + digits.slice(3);
+  else if (digits.startsWith("0020")) digits = "0" + digits.slice(4);
+
+  return digits;
+}
+
 export default function Contact() {
   const { t } = useLang();
   const [values, setValues] = useState(emptyForm);
@@ -24,7 +35,7 @@ export default function Contact() {
     const found = {};
 
     if (values.name.trim().length < 3) found.name = t("form.errName");
-    if (!/^[0-9+\s-]{8,16}$/.test(values.phone.trim())) found.phone = t("form.errPhone");
+    if (!/^0[0-9]{8,10}$/.test(normalisePhone(values.phone))) found.phone = t("form.errPhone");
     if (!values.topic) found.topic = t("form.errTopic");
     if (values.message.trim().length < 15) found.message = t("form.errMessage");
 
